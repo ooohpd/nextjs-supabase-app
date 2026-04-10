@@ -16,6 +16,24 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
+/** Supabase Auth 오류를 사용자에게 보기 좋게 변환 */
+function formatSignUpError(err: unknown): string {
+  const message = err instanceof Error ? err.message : "An error occurred";
+  const lower = message.toLowerCase();
+  if (
+    lower.includes("email rate limit") ||
+    lower.includes("rate limit exceeded")
+  ) {
+    return (
+      "이메일 발송 한도를 초과했습니다. Supabase 기본 이메일은 시간당 발송 수가 매우 적습니다. " +
+      "Supabase 대시보드 → Authentication → Providers → Email에서 " +
+      "「Confirm email(이메일 확인)」을 끄면 개발 중 확인 메일이 나가지 않습니다. " +
+      "또는 한도가 풀릴 때까지 기다리거나, Custom SMTP를 설정하세요."
+    );
+  }
+  return message;
+}
+
 export function SignUpForm({
   className,
   ...props
@@ -50,7 +68,7 @@ export function SignUpForm({
       if (error) throw error;
       router.push("/auth/sign-up-success");
     } catch (error: unknown) {
-      setError(error instanceof Error ? error.message : "An error occurred");
+      setError(formatSignUpError(error));
     } finally {
       setIsLoading(false);
     }
