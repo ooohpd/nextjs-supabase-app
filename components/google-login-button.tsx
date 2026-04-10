@@ -6,20 +6,29 @@ import { useState } from "react";
 
 interface GoogleLoginButtonProps {
   label?: string;
+  /** OAuth 완료 후 리다이렉트 경로 (기본값: /auth/callback) */
+  redirectTo?: string;
 }
 
 export function GoogleLoginButton({
   label = "Google로 계속하기",
+  redirectTo,
 }: GoogleLoginButtonProps) {
   const [isLoading, setIsLoading] = useState(false);
 
   const handleGoogleLogin = async () => {
     setIsLoading(true);
     const supabase = createClient();
+
+    // redirectTo가 지정된 경우 해당 경로로, 아니면 기본 콜백으로 이동
+    const callbackUrl = redirectTo
+      ? `${window.location.origin}/auth/callback?next=${encodeURIComponent(redirectTo)}`
+      : `${window.location.origin}/auth/callback`;
+
     await supabase.auth.signInWithOAuth({
       provider: "google",
       options: {
-        redirectTo: `${window.location.origin}/auth/callback`,
+        redirectTo: callbackUrl,
       },
     });
     // 리디렉션이 발생하므로 setIsLoading(false) 불필요

@@ -46,7 +46,7 @@ model: sonnet
 5. **UI/UX 개발**
    - shadcn/ui (new-york 스타일) 컴포넌트 활용
    - `mcp__shadcn` 서버를 통한 컴포넌트 검색 및 추가
-   - Tailwind CSS 스타일링
+   - Tailwind CSS v4 스타일링 (`app/globals.css`의 `@import` / `@theme inline`)
    - next-themes를 통한 다크 모드 구현
    - 반응형 디자인 및 접근성(a11y) 준수
 

@@ -135,4 +135,4 @@ app/
 
 - `next.config.ts` — `cacheComponents: true` 활성화됨 (Cache Components 기능)
 - `components.json` — shadcn/ui 설정 (기본 스타일 초기화됨)
-- `tailwind.config.ts` — `tailwindcss-animate` 포함
+- `app/globals.css` — `@import "tailwindcss"`, `@import "tw-animate-css"`, `@theme inline` 테마

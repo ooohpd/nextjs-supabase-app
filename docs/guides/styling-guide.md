@@ -15,6 +15,18 @@
 
 ## 🚀 TailwindCSS v4 사용 규칙
 
+### 프로젝트 엔트리 (`app/globals.css`)
+
+별도 `tailwind.config.*` 없이 CSS에서 로드합니다.
+
+- `@import "tailwindcss"` — Tailwind v4 엔진
+- `@import "tw-animate-css"` — shadcn/ui와 호환되는 enter/exit·accordion 등 애니메이션
+- `@custom-variant dark (&:is(.dark *));` — `next-themes`의 `class` 전략과 맞춘 다크 모드
+- `:root` / `.dark` — 테마별 CSS 변수 (색은 `hsl(...)` 전체 값)
+- `@theme inline { ... }` — `--color-*`, `--radius-*`를 유틸 클래스(`bg-primary`, `rounded-lg` 등)에 연결
+
+PostCSS는 `postcss.config.mjs`에서 `@tailwindcss/postcss`만 사용합니다 (v4에서 Autoprefixer 불필요).
+
 ### 기본 원칙
 
 ```tsx
@@ -215,8 +227,8 @@ export function ThemeToggle() {
       size="icon"
       onClick={() => setTheme(theme === "light" ? "dark" : "light")}
     >
-      <Sun className="h-4 w-4 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
-      <Moon className="absolute h-4 w-4 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
+      <Sun className="h-4 w-4 scale-100 rotate-0 transition-all dark:scale-0 dark:-rotate-90" />
+      <Moon className="absolute h-4 w-4 scale-0 rotate-90 transition-all dark:scale-100 dark:rotate-0" />
       <span className="sr-only">테마 전환</span>
     </Button>
   );
@@ -242,27 +254,20 @@ export function ThemeToggle() {
 
 ### CSS 변수 기반 색상
 
-`src/app/globals.css`에 정의된 색상 변수:
+`app/globals.css`의 `:root` / `.dark`에 정의합니다. Gather 브랜드 기준으로 에메랄드 primary·앰버 accent를 쓰며, 값은 **`hsl(...)` 형태의 완전한 색**입니다. `@theme inline`에서 `bg-background`, `text-primary` 같은 유틸과 연결됩니다.
 
 ```css
 :root {
-  --background: 0 0% 100%;
-  --foreground: 224 71.4% 4.1%;
-  --primary: 220.9 39.3% 11%;
-  --primary-foreground: 210 20% 98%;
-  --secondary: 220 14.3% 95.9%;
-  --secondary-foreground: 220.9 39.3% 11%;
-  --muted: 220 14.3% 95.9%;
-  --muted-foreground: 220 8.9% 46.1%;
-  --accent: 220 14.3% 95.9%;
-  --accent-foreground: 220.9 39.3% 11%;
-  --destructive: 0 84.2% 60.2%;
-  --destructive-foreground: 210 20% 98%;
-  --border: 220 13% 91%;
-  --input: 220 13% 91%;
-  --ring: 224 71.4% 4.1%;
+  --background: hsl(0 0% 100%);
+  --foreground: hsl(0 0% 3.9%);
+  --primary: hsl(160 84% 39%);
+  --gather-emerald: hsl(160 84% 39%);
+  --gather-amber: hsl(38 92% 50%);
+  /* … chart-*, radius 등은 실제 파일 참고 */
 }
 ```
+
+JS/인라인 SVG 등에서는 `hsl(var(--primary))`가 아니라 **`var(--primary)`**처럼 전체 색이 들어 있는 변수를 그대로 쓰면 됩니다.
 
 ### 색상 사용 예시
 
@@ -285,23 +290,27 @@ export function ThemeToggle() {
 
 ### tw-animate-css 활용
 
+`globals.css`에서 `@import "tw-animate-css"`로 한 번 로드합니다. 컴포넌트에서 별도 `import`할 필요 없습니다.
+
+shadcn/ui 패턴과 동일하게 **`animate-in` / `animate-out`**과 **`fade-in-*`**, **`slide-in-from-*`**, **`zoom-in-*`** 등을 조합합니다.
+
 ```tsx
-import 'tw-animate-css'
+// ✅ 다이얼로그·드롭다운 등에서 흔히 쓰는 패턴 (프로젝트 ui 컴포넌트와 동일)
+<div
+  className={
+    "data-[state=open]:animate-in data-[state=closed]:animate-out " +
+    "data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 " +
+    "data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95"
+  }
+>
 
-// ✅ 내장 애니메이션 사용
-<div className="animate-fadeIn">페이드 인</div>
-<div className="animate-slideUp">슬라이드 업</div>
-<div className="animate-bounce">바운스</div>
+// ✅ 단순 등장 애니메이션
+<div className="animate-in fade-in zoom-in-95 duration-200">콘텐츠</div>
 
-// ✅ Tailwind transition 활용
+// ✅ Tailwind transition (일반 hover 등)
 <button className="transition-all duration-200 hover:scale-105 hover:shadow-lg">
   호버 효과
 </button>
-
-// ✅ 복합 애니메이션
-<div className="transform transition-transform duration-300 hover:scale-110 hover:rotate-3">
-  복합 효과
-</div>
 ```
 
 ### 성능 고려사항
